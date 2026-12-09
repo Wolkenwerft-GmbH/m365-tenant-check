@@ -34,6 +34,21 @@ Get-FileHash ./Wolkenwerft-*.ps1 -Algorithm SHA256 | Format-Table Hash, Path
 
 Stimmt eine Prüfsumme nicht, führen Sie das Skript bitte nicht aus und melden Sie sich bei uns.
 
+## Zustimmung zur Prüf-App erteilen
+
+> **Nur nach Beauftragung und abgestimmtem Termin mit der Wolkenwerft.** Ohne Auftrag erteilen Sie die Zustimmung
+> bitte nicht. Wir prüfen ausschließlich Tenants, deren Tenant-ID uns ein beauftragender Kunde selbst mitgeteilt hat.
+
+Melden Sie sich mit einem Konto mit der Rolle Global Administrator an und öffnen Sie diesen Link:
+
+**[Zustimmung zur App „Wolkenwerft M365 Sicherheitscheck“ erteilen](https://login.microsoftonline.com/organizations/adminconsent?client_id=5fb898d3-c08b-46d9-a8e0-25a161dba63d&redirect_uri=https%3A%2F%2Fwww.wolkenwerft.de)**
+
+- App-ID: `5fb898d3-c08b-46d9-a8e0-25a161dba63d`. Prüfen Sie, dass Microsoft beim Zustimmen genau diese App
+  und die Rechte aus der Liste unten anzeigt.
+- Nach der Zustimmung leitet Microsoft Sie auf www.wolkenwerft.de weiter. Danach führen Sie das Onboarding-Skript aus.
+- Die Zustimmung lässt sich jederzeit widerrufen: mit dem Offboarding-Skript oder in Entra ID unter
+  Unternehmensanwendungen → „Wolkenwerft M365 Sicherheitscheck“ → Löschen.
+
 ## Ausführen
 
 ```powershell
@@ -47,9 +62,42 @@ was sie tun würden, ohne etwas zu ändern.
 
 ## Was die Prüf-App darf
 
-Die App liest ausschließlich Einstellungen und Zählwerte. Sie hat keine Schreibrechte und liest keine E-Mails,
-Dateien, Chats oder Kalender. Die vollständige Liste der Rechte steht im Anhang der Kurzanleitung und wird Ihnen
-bei der Zustimmung angezeigt.
+Die App liest ausschließlich Einstellungen und Zählwerte. Sie hat **keine Schreibrechte** und liest keine E-Mails,
+Dateien, Chats oder Kalender. Sie meldet sich nur per Zertifikat an. Alle Rechte sind Anwendungsrechte, nur lesend:
+
+| Recht (Microsoft Graph) | Wofür |
+| --- | --- |
+| `Directory.Read.All` | Benutzer, Gruppen, Rollen, Verzeichniseinstellungen |
+| `Policy.Read.All` | Bedingter Zugriff, Authentifizierungsmethoden, Autorisierungs- und Geräterichtlinien |
+| `Organization.Read.All` | Lizenzen, Unternehmensbranding |
+| `Domain.Read.All` | Kennwortablauf je Domain |
+| `Application.Read.All` | Unternehmensanwendungen und erteilte Zustimmungen |
+| `RoleManagement.Read.Directory` | Rollenzuweisungen |
+| `RoleManagementPolicy.Read.Directory` | Einstellungen von Privileged Identity Management |
+| `RoleEligibilitySchedule.Read.Directory` | berechtigte Rollenzuweisungen |
+| `RoleAssignmentSchedule.Read.Directory` | aktive Rollenzuweisungen |
+| `AccessReview.Read.All` | Zugriffsüberprüfungen |
+| `AuditLog.Read.All` | Anmeldungen, Registrierungsstand der MFA |
+| `Reports.Read.All` | Nutzungs- und Registrierungsberichte |
+| `ReportSettings.Read.All` | ob Berichte Namen verschleiern |
+| `UserAuthenticationMethod.Read.All` | MFA-Status je Benutzer |
+| `IdentityRiskEvent.Read.All` | Identity Protection |
+| `OnPremDirectorySynchronization.Read.All` | Synchronisation mit dem lokalen Active Directory |
+| `SharePointTenantSettings.Read.All` | Freigabeeinstellungen von SharePoint und OneDrive |
+| `OrgSettings-AppsAndServices.Read.All` | Einstellung „Von Benutzern verwaltete Apps und Dienste“ |
+| `OrgSettings-Forms.Read.All` | Phishing-Schutz in Microsoft Forms |
+| `DeviceManagementConfiguration.Read.All` | Compliance-Richtlinien in Intune |
+| `DeviceManagementServiceConfig.Read.All` | Registrierungsbeschränkungen in Intune |
+| `SecurityEvents.Read.All` | Secure Score |
+
+| Weiteres Recht bzw. Rolle | Wofür |
+| --- | --- |
+| `Exchange.ManageAsApp` (Exchange Online) | Lesen der Exchange-Online- und Compliance-Einstellungen per PowerShell |
+| Rolle **Global Reader** (vergibt das Onboarding-Skript) | nötig, damit Exchange-, Teams- und Compliance-Abfragen per App funktionieren; erlaubt nur Lesen |
+
+Für Power BI/Fabric gibt es kein eigenes Recht: Mit `-Fabric` legt das Onboarding eine Gruppe an, die Sie im
+Fabric-Admin-Portal für die schreibgeschützten Admin-APIs freigeben. Power Automate und Power Apps liest die App
+nicht; dafür ist das Export-Skript mit Ihrer eigenen Anmeldung da.
 
 ## Sicherheit
 
